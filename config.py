@@ -23,6 +23,7 @@ DATABASE_URL = os.getenv(
     " "
 )
 
+
 # Organization Context for EuronSupport
 ORG_CONTEXT = {
     "product": "EuronSupport - AI-Powered Ticket Resolution System",
