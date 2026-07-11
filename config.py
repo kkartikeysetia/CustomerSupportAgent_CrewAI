@@ -20,7 +20,7 @@ EMAIL_FROM = os.getenv("EMAIL_FROM", "")
 # Database Configuration - PostgreSQL (Neon)
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "psql 'postgresql://neondb_owner:npg_6ASU5aYbGKZs@ep-polished-bread-atlpytv4-pooler.c-9.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require'"
+    " "
 )
 
 # Organization Context for EuronSupport
