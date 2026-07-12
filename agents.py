@@ -4,7 +4,7 @@ CrewAI agents setup for ticket processing
 import json
 from crewai import Agent, Task, Crew, Process
 from crewai.llm import LLM
-from config import OPENAI_API_KEY, LLM_MODEL, ORG_CONTEXT
+from config import OPENAI_API_KEY, LLM_MODEL, ORG_CONTEXT, BASE_URL
 
 # Lazy LLM initialization
 _llm_instance = None
@@ -18,7 +18,7 @@ def get_llm():
         _llm_instance = LLM(
             model=LLM_MODEL,
             api_key=OPENAI_API_KEY,
-            base_url="BASE_URL"  # Use the BASE_URL from config.py
+            base_url=BASE_URL  # Use the BASE_URL from config.py
         )
     return _llm_instance
 
