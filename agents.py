@@ -17,7 +17,8 @@ def get_llm():
             raise ValueError("OPENAI_API_KEY is required. Please set it in your .env file.")
         _llm_instance = LLM(
             model=LLM_MODEL,
-            api_key=OPENAI_API_KEY
+            api_key=OPENAI_API_KEY,
+            base_url="BASE_URL"  # Use the BASE_URL from config.py
         )
     return _llm_instance
 
