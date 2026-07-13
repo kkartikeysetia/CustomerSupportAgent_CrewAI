@@ -9,7 +9,7 @@ load_dotenv()
 # OpenAI/CrewAI Configuration
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4.1-nano")
-BASE_URL = os.getenv("BASE_URL", "https://api.euron.one/api/v1")
+BASE_URL = os.getenv("BASE_URL", "https://api.euron.one/api/v1/euri")
 
 # Email Configuration
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
