@@ -68,6 +68,6 @@ ORG_CONTEXT = {
     }
 }
 
-# Streamlit Configuration
+# Streamlit Config
 STREAMLIT_PORT = int(os.getenv("STREAMLIT_PORT", "8501"))
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")  # Change in production!
