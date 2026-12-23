@@ -1,0 +1,9 @@
+﻿crewai==1.8.1
+openai~=1.83.0
+python-dotenv~=1.1.1
+streamlit>=1.49.1
+pandas==2.2.3
+psycopg2-binary>=2.9.0
+plotly>=5.0.0
+numpy==1.26.4
+pyarrow==25.0.1

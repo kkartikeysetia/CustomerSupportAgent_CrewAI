@@ -1,28 +1,81 @@
+
 """
 Configuration settings for the ticket management system
 """
+
 import os
 from dotenv import load_dotenv
 
+# Load local environment variables.
 load_dotenv()
 
-# OpenAI/CrewAI Configuration
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4.1-nano")
-BASE_URL = os.getenv("BASE_URL", "https://api.customer.one/api/v1/euri")
 
+def get_setting(name, default=""):
+    """
+    Read configuration from:
+    1. Local environment / .env
+    2. Streamlit Cloud secrets
+    3. Default value
+    """
+
+    value = os.getenv(name)
+
+    if value not in (None, ""):
+        return value
+
+    try:
+        import streamlit as st
+        return st.secrets.get(name, default)
+    except Exception:
+        return default
+
+
+# --------------------------------------------------
+# OpenAI / CrewAI Configuration
+# --------------------------------------------------
+
+OPENAI_API_KEY = get_setting("OPENAI_API_KEY")
+
+LLM_MODEL = get_setting(
+    "LLM_MODEL",
+    "gpt-4.1-nano"
+)
+
+BASE_URL = get_setting(
+    "BASE_URL",
+    "https://api.customer.one/api/v1/euri"
+)
+
+
+# --------------------------------------------------
 # Email Configuration
-SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
-SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-EMAIL_FROM = os.getenv("EMAIL_FROM", "")
+# --------------------------------------------------
 
+SMTP_SERVER = get_setting(
+    "SMTP_SERVER",
+    "smtp.gmail.com"
+)
+
+SMTP_PORT = int(
+    get_setting("SMTP_PORT", "587")
+)
+
+SMTP_USERNAME = get_setting("SMTP_USERNAME")
+SMTP_PASSWORD = get_setting("SMTP_PASSWORD")
+EMAIL_FROM = get_setting("EMAIL_FROM")
+
+
+# --------------------------------------------------
 # Database Configuration - PostgreSQL (Neon)
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+# --------------------------------------------------
+
+DATABASE_URL = get_setting("DATABASE_URL").strip()
 
 
+# --------------------------------------------------
 # Organization Context for customerSupport
+# --------------------------------------------------
+
 ORG_CONTEXT = {
     "product": "customerSupport - AI-Powered Ticket Resolution System",
     "stack": {
@@ -65,6 +118,16 @@ ORG_CONTEXT = {
     }
 }
 
-# Streamlit Config
-STREAMLIT_PORT = int(os.getenv("STREAMLIT_PORT", "8501"))
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")  # Change in production!
+
+# --------------------------------------------------
+# Streamlit Configuration
+# --------------------------------------------------
+
+STREAMLIT_PORT = int(
+    get_setting("STREAMLIT_PORT", "8501")
+)
+
+ADMIN_PASSWORD = get_setting(
+    "ADMIN_PASSWORD",
+    "admin123"
+)
