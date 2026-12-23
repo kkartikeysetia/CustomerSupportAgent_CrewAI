@@ -97,7 +97,7 @@ with col1:
         fig.update_traces(textposition='inside', textinfo='percent+label')
         st.plotly_chart(fig, width="stretch")
     else:
-        st.info("No tickets yet")
+       st.info("No ticket activity available for the selected period.")
 
 with col2:
     st.subheader("📊 Tickets by Severity")

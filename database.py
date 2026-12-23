@@ -464,13 +464,26 @@ class Database:
             avg_resolution = cursor.fetchone()['avg_days'] or 0
             
             # Tickets by day (last 30 days)
+            # Tickets by day (last 30 days, including zero-ticket days)
             cursor.execute("""
-                SELECT DATE(created_at) as date, COUNT(*) as count
-                FROM tickets
-                WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'
-                GROUP BY DATE(created_at)
-                ORDER BY date
+                WITH days AS (
+                    SELECT generate_series(
+                        CURRENT_DATE - INTERVAL '29 days',
+                        CURRENT_DATE,
+                        INTERVAL '1 day'
+                    )::date AS day
+                )
+                SELECT
+                    days.day AS date,
+                    COUNT(t.id)::integer AS count
+                FROM days
+                LEFT JOIN tickets t
+                    ON t.created_at >= days.day
+                    AND t.created_at < days.day + INTERVAL '1 day'
+                GROUP BY days.day
+                ORDER BY days.day
             """)
+
             daily_tickets = cursor.fetchall()
             
             # Convert date objects to strings
