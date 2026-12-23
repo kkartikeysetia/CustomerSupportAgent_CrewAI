@@ -9,7 +9,7 @@ import time
 
 # Page config
 st.set_page_config(
-    page_title="customerSupport - Raise a Ticket",
+    page_title="Assist Mate - Raise a Ticket",
     page_icon="🎫",
     layout="wide"
 )
@@ -19,7 +19,7 @@ db = Database()
 processor = TicketProcessor()
 email_service = EmailService()
 
-st.title("🎫 customerSupport - AI-Powered Ticket Resolution")
+st.title("🎫 Assist Mate - Customer support AI-Powered Ticket Resolution")
 st.markdown("### Raise a Complaint or Track Your Tickets")
 
 # User email session
