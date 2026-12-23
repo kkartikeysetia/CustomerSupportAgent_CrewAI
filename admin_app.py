@@ -52,18 +52,33 @@ metrics = db.get_ticket_metrics()
 
 # Key Metrics Row
 st.subheader("📊 Key Metrics")
-col1, col2, col3, col4, col5 = st.columns(5)
+
+col1, col2, col3, col4, col5, col6 = st.columns(6)
 
 with col1:
     st.metric("Total Tickets", metrics['total'])
+
 with col2:
     st.metric("Open", metrics['by_status'].get('open', 0))
+
 with col3:
-    st.metric("In Progress", metrics['by_status'].get('in_progress', 0) + metrics['by_status'].get('assigned', 0))
+    st.metric(
+        "In Progress",
+        metrics['by_status'].get('in_progress', 0)
+        + metrics['by_status'].get('assigned', 0)
+    )
+
 with col4:
     st.metric("Resolved", metrics['by_status'].get('resolved', 0))
+
 with col5:
-    st.metric("Avg Resolution", f"{metrics['avg_resolution_days']:.1f} days")
+    st.metric("Closed", metrics['by_status'].get('closed', 0))
+
+with col6:
+    st.metric(
+        "Avg Resolution",
+        f"{metrics['avg_resolution_days']:.1f} days"
+    )
 
 # Charts Row
 col1, col2 = st.columns(2)
@@ -78,10 +93,9 @@ with col1:
                          'assigned': '#4169E1',
                          'in_progress': '#FF6347',
                          'resolved': '#32CD32',
-                         'closed': '#808080'
                      })
         fig.update_traces(textposition='inside', textinfo='percent+label')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.info("No tickets yet")
 
@@ -93,7 +107,7 @@ with col2:
                      color='Severity',
                      color_discrete_map={'P0': '#FF0000', 'P1': '#FF8C00', 'P2': '#FFD700'})
         fig.update_layout(showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.info("No severity data yet")
 
@@ -106,7 +120,7 @@ if metrics['daily_tickets']:
                   labels={'date': 'Date', 'count': 'Number of Tickets'},
                   markers=True)
     fig.update_traces(line_color='#1f77b4', line_width=2)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 st.divider()
 
@@ -114,7 +128,7 @@ st.divider()
 st.sidebar.header("🔍 Filters")
 status_filter = st.sidebar.selectbox(
     "Status",
-    ["All", "open", "assigned", "in_progress", "resolved", "closed"]
+    ["All", "open", "assigned", "in_progress", "resolved"]
 )
 
 severity_filter = st.sidebar.selectbox(
@@ -167,7 +181,7 @@ if filtered_tickets:
         })
     
     df = pd.DataFrame(df_data)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width="stretch", hide_index=True)
     
     # Ticket details
     st.subheader("📋 Ticket Details")
@@ -197,7 +211,6 @@ if filtered_tickets:
                     'assigned': '🔵',
                     'in_progress': '🟠',
                     'resolved': '🟢',
-                    'closed': '⚫'
                 }.get(ticket['status'], '⚪')
                 st.markdown(f"**Status:** {status_color} {ticket['status'].upper()}")
                 st.markdown(f"**Severity:** {ticket.get('severity', 'N/A')}")
@@ -223,23 +236,52 @@ if filtered_tickets:
                     st.caption(f"Resolved on: {resolved_str}")
             
             # Action buttons
-            col1, col2, col3, col4 = st.columns(4)
+            col1, col2, col3 = st.columns(3)
             
-            with col1:
-                if ticket['status'] == 'open':
-                    if st.button("🔄 Reprocess Ticket", use_container_width=True):
-                        with st.spinner("Reprocessing ticket..."):
-                            result = processor.process_ticket(ticket['id'])
-                            if result.get('success'):
-                                st.success("Ticket reprocessed and reassigned!")
-                                st.rerun()
-                            else:
-                                st.error(f"Error: {result.get('error', 'Unknown error')}")
+            
+    with col1:
+
+     if ticket['status'] in ['open', 'assigned', 'in_progress']:
+
+        if st.button(
+            "🔄 Reassign / Reprocess Ticket",
+            key=f"reprocess_{ticket['id']}",
+            width="stretch"
+        ):
+
+            with st.spinner("Re-evaluating ticket routing..."):
+
+                result = processor.process_ticket(ticket['id'])
+
+                if result.get('success'):
+
+                    manager_name = result['ticket'].get(
+                        'manager_name',
+                        'Assigned Manager'
+                    )
+
+                    st.success(
+                        f"Ticket reassigned to {manager_name}!"
+                    )
+
+                    if result.get('ai_error'):
+                        st.warning(
+                            "Assignment succeeded, but AI analysis "
+                            "could not complete."
+                        )
+
+                    st.rerun()
+
+                else:
+                    st.error(
+                        f"Error: {result.get('error', 'Unknown error')}"
+                    )
+
             
             with col2:
                 if ticket['status'] in ['assigned', 'in_progress']:
                     resolution_text = st.text_area("Enter resolution details", key=f"res_{ticket['id']}", height=100)
-                    if st.button("✅ Mark Resolved", key=f"resolve_{ticket['id']}", use_container_width=True):
+                    if st.button("✅ Mark Resolved", key=f"resolve_{ticket['id']}", width="stretch"):
                         if resolution_text:
                             db.update_ticket(
                                 ticket['id'],
@@ -272,22 +314,14 @@ if filtered_tickets:
                             st.warning("Please enter resolution details")
             
             with col3:
-                if ticket['status'] != 'closed':
-                    if st.button("🔒 Close Ticket", use_container_width=True):
-                        db.update_ticket(ticket['id'], status='closed')
-                        db.add_ticket_log(ticket['id'], "closed", "admin", "Ticket closed")
-                        st.success("Ticket closed!")
-                        st.rerun()
-            
-            with col4:
                 # Refresh button for resolved/closed tickets
-                if ticket['status'] in ['resolved', 'closed']:
-                    if st.button("🔄 Refresh Status", use_container_width=True):
+                if ticket['status'] == 'resolved':
+                    if st.button("🔄 Refresh Status", width="stretch"):
                         updated = db.get_ticket(ticket['id'])
                         if updated:
                             st.success("Status refreshed!")
                             st.rerun()
-                elif st.button("📧 Resend Email", use_container_width=True):
+                elif st.button("📧 Resend Email", width="stretch"):
                     if ticket.get('assigned_manager_email') and ticket.get('manager_name'):
                         try:
                             email_service.send_ticket_assignment_notification(
@@ -363,7 +397,7 @@ if managers:
         }
         for m in managers
     ])
-    st.dataframe(manager_df, use_container_width=True, hide_index=True)
+    st.dataframe(manager_df, width="stretch", hide_index=True)
 
 # Logout
 st.sidebar.divider()

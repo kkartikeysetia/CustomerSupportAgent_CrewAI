@@ -115,7 +115,6 @@ Ticket Management System
             'assigned': 'Your ticket has been assigned to a specialist.',
             'in_progress': 'Your ticket is currently being worked on.',
             'resolved': 'Your ticket has been resolved.',
-            'closed': 'Your ticket has been closed.'
         }
         
         status_msg = status_messages.get(status, 'Your ticket status has been updated.')

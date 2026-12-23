@@ -61,7 +61,7 @@ with tab1:
             ["", "Payment", "Video/Streaming", "Authentication/Login", "Performance", "Crash/Error", "Other"]
         )
         
-        submitted = st.form_submit_button("🚀 Submit Ticket", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("🚀 Submit Ticket", type="primary", width="stretch")
 
     if submitted:
         # Validation
@@ -76,7 +76,7 @@ with tab1:
                         user_id = db.create_user(user_name, user_email, user_phone)
                     else:
                         user_id = user['id']
-                    
+
                     # Create ticket
                     ticket = db.create_ticket(
                         user_id=user_id,
@@ -84,21 +84,37 @@ with tab1:
                         description=ticket_description,
                         category=category if category else None
                     )
-                    
+
                     if not ticket:
                         st.error("Failed to create ticket. Please try again.")
                     else:
                         st.success(f"✅ Ticket created successfully! Your ticket number is: **{ticket['ticket_number']}**")
                         st.session_state.user_email = user_email
-                        
+
                         # Process ticket in background
                         with st.spinner("🤖 AI agents are analyzing your ticket and assigning to the best manager..."):
                             result = processor.process_ticket(ticket['id'])
-                            
+
                             if result.get('success'):
                                 updated_ticket = result['ticket']
-                                st.info(f"📧 An email has been sent to the assigned manager: **{updated_ticket.get('manager_name', 'Support Team')}**")
-                                
+                                if result.get("email_sent"):
+                                    st.info(
+                                        f"📧 Assignment email sent to "
+                                        f"**{updated_ticket.get('manager_name', 'Support Team')}**"
+                                    )
+                                else:
+                                    st.caption(
+                                        "Ticket assigned successfully. "
+                                        "Manager email notification was not sent."
+                                    )
+
+                                if result.get("ai_error"):
+                                    st.warning(
+                                        "The ticket was assigned successfully, "
+                                        "but AI analysis could not complete. "
+                                        "Check your API configuration."
+                                    )
+
                                 # Show ticket details
                                 with st.expander("📋 View Ticket Details", expanded=True):
                                     col1, col2, col3 = st.columns(3)
@@ -110,12 +126,12 @@ with tab1:
                                     with col3:
                                         priority = updated_ticket.get('priority', 'medium')
                                         st.metric("Priority", priority.upper() if priority else 'MEDIUM')
-                                    
+
                                     if updated_ticket.get('assignment_reason'):
                                         st.info(f"**📌 Assignment Reason:** {updated_ticket['assignment_reason']}")
                             else:
                                 st.warning("Ticket created but processing encountered an issue. It will be processed shortly.")
-                        
+
                         # Send confirmation email to user
                         try:
                             email_service.send_ticket_status_update(
@@ -125,13 +141,13 @@ with tab1:
                                 ticket_title=ticket_title,
                                 status='open'
                             )
-                        except:
+                        except Exception:
                             pass  # Email is optional
-                        
+
                         st.balloons()
                         time.sleep(1)
                         st.rerun()
-                    
+
                 except Exception as e:
                     st.error(f"❌ Error creating ticket: {str(e)}")
                     import traceback
@@ -178,11 +194,10 @@ with tab2:
                     'open': '🟡',
                     'assigned': '🔵',
                     'in_progress': '🟠',
-                    'resolved': '🟢',
-                    'closed': '⚫'
+                    'resolved': '🟢', 
                 }.get(status, '⚪')
                 
-                with st.expander(f"{status_emoji} {ticket['ticket_number']} - {ticket['title']} ({status.upper()})", expanded=(status in ['resolved', 'closed'])):
+                with st.expander(f"{status_emoji} {ticket['ticket_number']} - {ticket['title']} ({status.upper()})", expanded=(status =='resolved')):
                     col1, col2, col3, col4 = st.columns(4)
                     
                     with col1:

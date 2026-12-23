@@ -1,12 +1,29 @@
+
+from pathlib import Path
+import os
+
+from dotenv import load_dotenv
 from openai import OpenAI
 
+# Locate the project root and load its .env file.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(PROJECT_ROOT / ".env")
+
+api_key = os.getenv("OPENAI_API_KEY")
+
+if not api_key:
+    raise ValueError("OPENAI_API_KEY is missing from .env")
+
 client = OpenAI(
-    api_key="euri-caed51b2f327ff316fa0b2ede2eafce52fd6e974cfd052b39e72b1ea49f7c67e",
-    base_url="https://api.customer.one/api/v1/euri"
+    api_key=api_key,
+    base_url=os.getenv(
+        "BASE_URL",
+        "https://api.customer.one/api/v1/euri"
+    )
 )
 
 response = client.chat.completions.create(
-    model="gpt-4.1-nano",
+    model=os.getenv("LLM_MODEL", "gpt-4.1-nano"),
     messages=[
         {"role": "user", "content": "Hello"}
     ]

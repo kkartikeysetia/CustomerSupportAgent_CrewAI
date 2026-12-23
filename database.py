@@ -5,28 +5,63 @@ PostgreSQL (Neon) implementation
 import psycopg2
 import psycopg2.extras
 import json
+import time
 from datetime import datetime
 from typing import List, Dict, Optional, Any
 from contextlib import contextmanager
 from config import DATABASE_URL
 
+ 
 class Database:
+
     def __init__(self, db_url: str = None):
-        self.db_url = db_url or DATABASE_URL
+
+        self.db_url = (db_url or DATABASE_URL or "").strip()
+
+        if not self.db_url:
+            raise ValueError(
+                "DATABASE_URL is missing. "
+                "Please configure it in your .env file."
+            )
+
         self.init_database()
-    
+
     @contextmanager
     def get_connection(self):
-        conn = psycopg2.connect(self.db_url)
-        conn.autocommit = False
+
+        conn = None
+
+        # Retry transient database connection failures.
+        for attempt in range(3):
+
+            try:
+                conn = psycopg2.connect(
+                    self.db_url,
+                    connect_timeout=10
+                )
+                break
+
+            except psycopg2.OperationalError:
+
+                if attempt == 2:
+                    raise
+
+                time.sleep(attempt + 1)
+
         try:
+            conn.autocommit = False
+
             yield conn
+
             conn.commit()
+
         except Exception:
             conn.rollback()
             raise
+
         finally:
-            conn.close()
+            if conn is not None:
+                conn.close()
     
     def init_database(self):
         """Initialize database tables"""
@@ -275,7 +310,7 @@ class Database:
                 WHERE id = %s
             """, values)
             
-            return self.get_ticket(ticket_id)
+        return self.get_ticket(ticket_id)
     
     def get_all_tickets(self, status: str = None, limit: int = 100) -> List[Dict]:
         """Get all tickets with optional status filter"""
@@ -315,18 +350,29 @@ class Database:
             """, (is_active,))
             return [dict(row) for row in cursor.fetchall()]
     
+    
+
     def get_manager_by_role(self, role_keyword: str) -> Optional[Dict]:
-        """Get manager by role keyword"""
+        """Find an active manager using exact role matching."""
+
         with self.get_connection() as conn:
-            cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+            cursor = conn.cursor(
+                cursor_factory=psycopg2.extras.RealDictCursor
+            )
+
             cursor.execute("""
-                SELECT * FROM managers 
-                WHERE (role LIKE %s OR department LIKE %s OR expertise LIKE %s)
-                AND is_active = TRUE
+                SELECT *
+                FROM managers
+                WHERE is_active = TRUE
+                  AND LOWER(TRIM(role)) = LOWER(TRIM(%s))
+                ORDER BY id
                 LIMIT 1
-            """, (f"%{role_keyword}%", f"%{role_keyword}%", f"%{role_keyword}%"))
+            """, (role_keyword,))
+
             row = cursor.fetchone()
             return dict(row) if row else None
+
+
     
     def add_ticket_log(self, ticket_id: int, action: str, performed_by: str, 
                       details: str = None, metadata: Dict = None):

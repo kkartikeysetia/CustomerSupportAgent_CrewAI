@@ -622,7 +622,7 @@ cd d:\crewai17thjangenaicer
 #### 2. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r configuration/requirements.txt
 ```
 
 **Key Dependencies:**
@@ -928,7 +928,7 @@ python test_customersupport.py
    - Verify account has credits
 
 3. **Import Errors**
-   - Run: `pip install -r requirements.txt`
+   - Run: `python -m pip install -r configuration/requirements.txt`
    - Check Python version (3.8+)
    - Verify all dependencies installed
 

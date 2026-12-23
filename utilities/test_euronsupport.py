@@ -17,7 +17,7 @@ def test_system():
     if not OPENAI_API_KEY:
         print("[ERROR] OPENAI_API_KEY not set!")
         return False
-    print(f"[OK] API Key loaded: {OPENAI_API_KEY[:20]}...")
+    print("[OK] API key loaded.")
     
     # Initialize database
     print("\n1. Testing PostgreSQL Database Connection...")

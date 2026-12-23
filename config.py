@@ -19,10 +19,7 @@ SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 EMAIL_FROM = os.getenv("EMAIL_FROM", "")
 
 # Database Configuration - PostgreSQL (Neon)
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    " "
-)
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
 
 # Organization Context for customerSupport

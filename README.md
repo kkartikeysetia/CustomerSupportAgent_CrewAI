@@ -15,7 +15,7 @@
 1. **Install Dependencies**
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r configuration/requirements.txt
 ```
 
 2. **Configure Environment**
@@ -33,7 +33,7 @@ cp .env.example .env
 
 ```bash
 # Option 1: Use launcher (recommended)
-python launcher.py
+python utilities/launcher.py
 
 # Option 2: Start manually
 streamlit run user_app.py --server.port 8501

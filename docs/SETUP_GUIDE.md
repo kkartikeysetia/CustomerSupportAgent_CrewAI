@@ -33,7 +33,7 @@ source venv/bin/activate
 ### Step 3: Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r configuration/requirements.txt
 ```
 
 **Expected Output:**
@@ -67,7 +67,7 @@ cp .env.example .env
 OPENAI_API_KEY=sk-proj-your-actual-key-here
 
 # Required: PostgreSQL Connection String
-DATABASE_URL=postgresql://neondb_owner:npg_gDh86RpYwObM@ep-empty-queen-ahxgu44w-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+DATABASE_URL=
 
 # Optional: Email Configuration (for notifications)
 SMTP_SERVER=smtp.gmail.com
@@ -201,7 +201,7 @@ pip install "numpy<2.0.0"
 **Solution:**
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r configuration/requirements.txt
 ```
 
 ### Issue: Port Already in Use

@@ -14,107 +14,259 @@ class TicketProcessor:
         self.db = Database()
         self.email_service = EmailService()
     
+    
     def process_ticket(self, ticket_id: int) -> Dict:
-        """Process a ticket using CrewAI agents and assign to appropriate manager"""
+        """Assign ticket using deterministic routing and run optional CrewAI analysis."""
+
         ticket = self.db.get_ticket(ticket_id)
+
         if not ticket:
             return {"error": "Ticket not found"}
-        
-        # Log processing start
-        self.db.add_ticket_log(ticket_id, "processing_started", "system", 
-                              "CrewAI agents started processing ticket")
-        
+
+        if ticket.get("status") =="resolved":
+            return {"error": "Cannot reprocess a resolved or closed ticket."}
+
+        self.db.add_ticket_log(
+            ticket_id,
+            "processing_started",
+            "system",
+            "Ticket routing started."
+        )
+
         try:
-            # Get past incidents for better context
-            past_incidents = self.db.get_past_incidents(limit=10)
-            
-            # Create crew and process ticket with enhanced context
-            crew = create_ticket_processing_crew(ticket['title'], ticket['description'])
-            result = crew.kickoff()
-            
-            # Save agent result
-            self.db.save_agent_result(ticket_id, "crew_processing", str(result))
-            
-            # Extract classification from result
-            classification = self._extract_classification(str(result))
-            
-            # Extract manager assignment recommendation
-            assignment_info = self._extract_assignment_info(str(result))
-            
-            # Update ticket with classification
-            update_data = {
-                'severity': classification.get('severity', 'P2'),
-                'priority': classification.get('priority', 'medium'),
-                'category': classification.get('category', 'other')
+            # STEP 1: Determine manager from the actual ticket.
+            assignment_info = self._recommend_assignment(ticket)
+
+            # STEP 2: Find the correct manager.
+            manager = self._assign_manager(
+                ticket_id,
+                assignment_info["recommended_manager_role"],
+                assignment_info["assignment_reason"]
+            )
+
+            if not manager:
+                return {"error": "No active manager found for the required role."}
+
+            # STEP 3: Default classification.
+            # Ticket assignment does not depend on CrewAI.
+            classification = {
+                "severity": "P2",
+                "priority": "medium",
+                "category": str(
+                    ticket.get("category") or "other"
+                ).strip().lower()
             }
-            
-            # Assign manager based on recommendation
-            manager = None
-            if assignment_info.get('recommended_manager_role'):
-                manager = self._assign_manager(
-                    ticket_id, 
-                    assignment_info['recommended_manager_role'],
-                    assignment_info.get('assignment_reason', 'Auto-assigned by AI analysis')
-                )
-            
-            if manager:
-                update_data['assigned_manager_id'] = manager['id']
-                update_data['assigned_manager_email'] = manager['email']
-                update_data['assignment_reason'] = assignment_info.get('assignment_reason', '')
-                update_data['status'] = 'assigned'
-            else:
-                # Fallback: assign to Support Manager
-                manager = self.db.get_manager_by_role('Support')
-                if manager:
-                    update_data['assigned_manager_id'] = manager['id']
-                    update_data['assigned_manager_email'] = manager['email']
-                    update_data['assignment_reason'] = 'Auto-assigned to Support Manager (fallback)'
-                    update_data['status'] = 'assigned'
-            
-            # Update ticket
-            updated_ticket = self.db.update_ticket(ticket_id, **update_data)
-            
-            # Log assignment
+
+            # Preserve in-progress status when an existing ticket is reprocessed.
+            new_status = (
+                "in_progress"
+                if ticket.get("status") == "in_progress"
+                else "assigned"
+            )
+
+            # STEP 4: SAVE ASSIGNMENT BEFORE CALLING CREWAI.
+            self.db.update_ticket(
+                ticket_id,
+                severity=classification["severity"],
+                priority=classification["priority"],
+                category=classification["category"],
+                assigned_manager_id=manager["id"],
+                assigned_manager_email=manager["email"],
+                assignment_reason=assignment_info["assignment_reason"],
+                status=new_status
+            )
+
+            updated_ticket = self.db.get_ticket(ticket_id)
+
             self.db.add_ticket_log(
-                ticket_id, 
-                "assigned", 
+                ticket_id,
+                "assigned",
                 "system",
-                f"Ticket assigned to {manager['name'] if manager else 'Support Manager'}",
+                f"Ticket assigned to {manager['name']} ({manager['role']}).",
                 {
-                    'manager_id': manager['id'] if manager else None,
-                    'reason': update_data.get('assignment_reason', '')
+                    "manager_id": manager["id"],
+                    "manager_role": manager["role"],
+                    "reason": assignment_info["assignment_reason"]
                 }
             )
-            
-            # Send email notification to manager
-            if manager:
-                self.email_service.send_ticket_assignment_notification(
-                    manager_email=manager['email'],
-                    manager_name=manager['name'],
-                    ticket_number=ticket['ticket_number'],
-                    ticket_title=ticket['title'],
-                    ticket_description=ticket['description'],
-                    assignment_reason=update_data.get('assignment_reason', ''),
-                    severity=update_data.get('severity', 'P2'),
-                    priority=update_data.get('priority', 'medium')
+
+            # STEP 5: CrewAI analysis is optional.
+            # Invalid API credentials will not undo the assignment.
+            ai_error = None
+
+            try:
+                crew = create_ticket_processing_crew(
+                    ticket["title"],
+                    ticket["description"]
                 )
-            
-            # Log processing completion
-            self.db.add_ticket_log(ticket_id, "processing_completed", "system", 
-                                  "Ticket processing completed and assigned")
-            
+
+                result = crew.kickoff()
+
+                self.db.save_agent_result(
+                    ticket_id,
+                    "crew_processing",
+                    str(result)
+                )
+
+                ai_classification = self._extract_classification(str(result))
+
+                # AI continues to determine severity and priority.
+                classification["severity"] = ai_classification.get(
+                    "severity",
+                    classification["severity"]
+                )
+
+                classification["priority"] = ai_classification.get(
+                    "priority",
+                    classification["priority"]
+                )
+
+                # Preserve the category explicitly selected by the customer.
+                selected_category = ticket.get("category")
+
+                if selected_category:
+                    classification["category"] = selected_category
+                else:
+                    # AI classification is used only when the user
+                    # did not select a category.
+                    classification["category"] = ai_classification.get(
+                        "category",
+                        "other"
+                    )
+
+                # Update severity and priority.
+                # Do not overwrite a category selected by the customer.
+                update_fields = {
+                    "severity": classification["severity"],
+                    "priority": classification["priority"]
+                }
+
+                if not selected_category:
+                    update_fields["category"] = classification["category"]
+
+                self.db.update_ticket(ticket_id, **update_fields)
+
+                # Fetch the latest saved ticket details.
+                updated_ticket = self.db.get_ticket(ticket_id)
+
+            except Exception as ai_exc:
+                ai_error = str(ai_exc)
+
+                self.db.add_ticket_log(
+                    ticket_id,
+                    "ai_processing_failed",
+                    "system",
+                    f"Ticket remains assigned. CrewAI analysis failed: {ai_error}"
+                )
+
+            # STEP 6: Email notification.
+            email_sent = self.email_service.send_ticket_assignment_notification(
+                manager_email=manager["email"],
+                manager_name=manager["name"],
+                ticket_number=ticket["ticket_number"],
+                ticket_title=ticket["title"],
+                ticket_description=ticket["description"],
+                assignment_reason=assignment_info["assignment_reason"],
+                severity=classification["severity"],
+                priority=classification["priority"]
+            )
+
+            self.db.add_ticket_log(
+                ticket_id,
+                "processing_completed",
+                "system",
+                "Ticket assignment completed. "
+                + (
+                    "AI analysis completed."
+                    if not ai_error
+                    else "AI analysis unavailable."
+                )
+            )
+
             return {
                 "success": True,
                 "ticket": updated_ticket,
                 "classification": classification,
-                "assignment": assignment_info
+                "assignment": assignment_info,
+                "ai_error": ai_error,
+                "email_sent": email_sent
             }
-            
+
         except Exception as e:
             error_msg = f"Error processing ticket: {str(e)}"
-            self.db.add_ticket_log(ticket_id, "processing_error", "system", error_msg)
+
+            self.db.add_ticket_log(
+                ticket_id,
+                "processing_error",
+                "system",
+                error_msg
+            )
+
             return {"error": error_msg}
-    
+        
+    @staticmethod
+    def _recommend_assignment(ticket: Dict) -> Dict:
+        """Recommend a manager using actual ticket content, not AI instructions."""
+
+        text = " ".join(
+            str(ticket.get(field) or "")
+            for field in ("category", "title", "description")
+        ).lower()
+
+        # Payment and billing issues
+        if any(word in text for word in [
+            "payment", "billing", "refund", "deduct",
+            "transaction", "purchase", "invoice", "charge"
+        ]):
+            role = "Backend Lead"
+            reason = "Payment or billing issue requiring backend investigation."
+
+        # API, authentication and database issues
+        elif any(word in text for word in [
+            "api", "token", "401", "403", "unauthorized",
+            "authentication", "login", "otp", "password",
+            "database", "sql", "webhook", "backend", "worker"
+        ]):
+            role = "Backend Lead"
+            reason = "API, authentication, database or backend issue."
+
+        # Infrastructure and networking
+        elif any(word in text for word in [
+            "dns", "network", "cdn", "buffering", "streaming",
+            "video", "latency", "packet loss", "infrastructure",
+            "server down", "outage", "connection reset",
+            "autoscaling"
+        ]):
+            role = "SRE Lead"
+            reason = "Infrastructure, networking or streaming issue."
+
+        # Testing and reproduction
+        elif any(word in text for word in [
+            "regression", "test case", "testing",
+            "reproduce", "reproduction", "qa"
+        ]):
+            role = "QA Lead"
+            reason = "Testing or issue reproduction required."
+
+        # Architecture and engineering planning
+        elif any(word in text for word in [
+            "architecture", "system design",
+            "design review", "technical debt"
+        ]):
+            role = "Tech Lead"
+            reason = "Architecture or engineering planning required."
+
+        # Default
+        else:
+            role = "Support Manager"
+            reason = "General customer issue requiring support investigation."
+
+        return {
+            "recommended_manager_role": role,
+            "assignment_reason": reason,
+            "action_items": []
+        }
+
     def _extract_classification(self, result_text: str) -> Dict:
         """Extract severity, priority, and category from agent result"""
         classification = {
@@ -179,7 +331,7 @@ class TicketProcessor:
             })
         
         # Fallback: try to extract from text
-        manager_roles = ['SRE Lead', 'Backend Lead', 'Support Manager', 'QA Lead', 'Tech Lead']
+        
         result_lower = result_text.lower()
         
         for role in manager_roles:
@@ -200,10 +352,14 @@ class TicketProcessor:
                 break
         
         return assignment_info
-    
-    def _assign_manager(self, ticket_id: int, recommended_role: str, reason: str) -> Optional[Dict]:
-        """Assign a manager based on role recommendation"""
-        # Map role keywords to manager roles
+
+    def _assign_manager(
+        self,
+        ticket_id: int,
+        recommended_role: str,
+        reason: str
+    ) -> Optional[Dict]:
+        """Assign a manager based on role recommendation."""
         role_mapping = {
             'sre': 'SRE Lead',
             'infra': 'SRE Lead',
@@ -216,19 +372,16 @@ class TicketProcessor:
             'tech': 'Tech Lead',
             'engineering': 'Tech Lead'
         }
-        
-        # Find matching role
+
         recommended_role_lower = recommended_role.lower()
         for keyword, role in role_mapping.items():
             if keyword in recommended_role_lower:
                 manager = self.db.get_manager_by_role(role)
                 if manager:
                     return manager
-        
-        # Try direct match
+
         manager = self.db.get_manager_by_role(recommended_role)
         if manager:
             return manager
-        
-        # Fallback to Support Manager
-        return self.db.get_manager_by_role('Support')
+
+        return self.db.get_manager_by_role('Support Manager')
