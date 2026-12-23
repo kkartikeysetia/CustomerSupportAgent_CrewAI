@@ -78,27 +78,23 @@ The application also uses ticket-content-based manager-routing logic to map issu
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    C[Customer] --> U[Customer Portal<br/>user_app.py]
-    U --> TP[Ticket Processor<br/>ticket_processor.py]
-    TP --> DB[(Neon PostgreSQL<br/>users, tickets, managers)]
-    TP --> ROUTE[Ticket-content-based<br/>manager routing]
-    TP --> CREW[CrewAI sequential workflow]
-    CREW --> T[1. Incident Triage Lead]
-    T --> S[2. Customer Support Analyst]
-    S --> R[3. SRE / Infrastructure Analyst]
-    R --> B[4. Backend & Data Analyst]
-    B --> TL[5. Engineering Tech Lead]
-    CREW <--> LLM[EURI LLM API]
-    DB --> HIST[Past incident context]
-    CREW --> RESULTS[(Agent results)]
-    ROUTE --> DB
-    TP --> MAIL[SMTP email notifications]
-    A[Admin Console<br/>admin_app.py] --> DB
-    A --> RESULTS
-    A --> LOGS[(Ticket activity logs)]
-```
+## Screenshots
+
+### Customer Portal
+
+![Customer Portal](assets/screenshots/customer-portal.png)
+
+### Admin Dashboard
+
+![Admin Dashboard](assets/screenshots/admin-dashboard.png)
+
+### Ticket Details and Manager Assignment
+
+![Ticket Details](assets/screenshots/admin-ticket-details.png)
+
+### Email Notifications
+
+![Email Notification](assets/screenshots/email-notification.png)
 
 ### PostgreSQL Data Model
 
@@ -282,15 +278,6 @@ After configuring the project, verify the following manually:
 - Use a strong `ADMIN_PASSWORD` for the deployed Admin Console and keep its access restricted.
 - The current customer ticket lookup uses an email address; it does not implement email OTP verification. Use fictional/demo data in a publicly accessible demonstration and do not expose real customer information.
 - Redact customer names, email addresses, ticket identifiers, and credentials from screenshots and recordings.
-
-## Screenshots
-
-```markdown
-![Customer Portal](assets/screenshots/customer-portal.png)
-![Admin Dashboard](assets/screenshots/admin-dashboard.png)
-![Ticket Details and Assignment](assets/screenshots/admin-ticket-details.png)
-![CrewAI Agent Results](assets/screenshots/email-notification.png)
-```
 
 ## Future Improvements
 
