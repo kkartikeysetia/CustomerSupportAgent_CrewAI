@@ -1,4 +1,4 @@
-# EuronSupport - System Architecture & Documentation
+# customerSupport - System Architecture & Documentation
 
 ## Table of Contents
 
@@ -16,7 +16,7 @@
 
 ## System Overview
 
-**EuronSupport** is an AI-powered ticket resolution system that automatically processes customer support tickets, classifies them, and assigns them to the appropriate manager using CrewAI agents.
+**customerSupportagent** is an AI-powered ticket resolution system that automatically processes customer support tickets, classifies them, and assigns them to the appropriate manager using CrewAI agents.
 
 ### Key Features
 
@@ -33,7 +33,7 @@
 
 ```
 
-                        EuronSupport System
+                        customerSupport System
 
 
 
@@ -164,7 +164,7 @@ CREATE TABLE tickets (
 **Fields:**
 
 - `id`: Auto-incrementing primary key
-- `ticket_number`: Unique ticket identifier (format: EURON-YYYYMMDD-timestamp)
+- `ticket_number`: Unique ticket identifier (format: customer-YYYYMMDD-timestamp)
 - `user_id`: Foreign key to users table
 - `title`: Ticket title/summary
 - `description`: Detailed ticket description
@@ -300,7 +300,7 @@ tickets (1) → (N) agent_results
 ## File System Structure
 
 ```
-euronsupport/
+customersupport/
 
  Core Application Files
     database.py              # PostgreSQL database operations
@@ -317,7 +317,7 @@ euronsupport/
 
  Utilities
     launcher.py              # Launches both apps
-    test_euronsupport.py     # System test script
+    test_customersupport.py     # System test script
 
  Configuration
     requirements.txt         # Python dependencies
@@ -404,7 +404,7 @@ euronsupport/
 - Launches both Streamlit apps
 - Background process management
 
-**test_euronsupport.py**
+**test_customersupport.py**
 
 - Comprehensive system tests
 - Database connection test
@@ -587,7 +587,7 @@ ADMIN_PASSWORD=admin123
 
 ```python
 {
-    "product": "EuronSupport - AI-Powered Ticket Resolution System",
+    "product": "customerSupport - AI-Powered Ticket Resolution System",
     "stack": {
         "backend": "FastAPI + PostgreSQL + Redis",
         "streaming": "HLS via CDN + DRM",
@@ -899,7 +899,7 @@ admin_app.py → Database.get_ticket_metrics()
 Run comprehensive tests:
 
 ```bash
-python test_euronsupport.py
+python test_customersupport.py
 ```
 
 **Test Coverage:**
@@ -954,7 +954,7 @@ Edit `database.py` → `_insert_default_managers()` method:
 
 ```python
 default_managers = [
-    ("Name", "email@euronsupport.com", "Role", "Department", "Expertise"),
+    ("Name", "email@customersupport.com", "Role", "Department", "Expertise"),
     # Add more managers here
 ]
 ```
@@ -994,4 +994,4 @@ default_managers = [
 
 ---
 
-**EuronSupport** - Built with using CrewAI, Streamlit, and PostgreSQL
+**customerSupport** - Built with using CrewAI, Streamlit, and PostgreSQL

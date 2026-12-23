@@ -1,16 +1,16 @@
 """
-Test script for EuronSupport system
+Test script for customerSupport system
 """
 import sys
 import os
-os.environ["DATABASE_PATH"] = "test_euronsupport.db"
+os.environ["DATABASE_PATH"] = "test_customersupport.db"
 from database import Database
 from ticket_processor import TicketProcessor
 from config import OPENAI_API_KEY
 
 def test_system():
     print("=" * 70)
-    print("EuronSupport - System Test")
+    print("customerSupport - System Test")
     print("=" * 70)
     
     # Check API key
@@ -119,7 +119,7 @@ if __name__ == "__main__":
     success = test_system()
     print("\n" + "=" * 70)
     if success:
-        print("[SUCCESS] ALL TESTS PASSED! EuronSupport is working correctly.")
+        print("[SUCCESS] ALL TESTS PASSED! customerSupport is working correctly.")
         print("=" * 70)
         print("\n[READY] System is ready!")
         print("   - User Interface: http://localhost:8501")

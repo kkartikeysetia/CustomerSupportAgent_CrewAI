@@ -1,5 +1,5 @@
 """
-EuronSupport - User Interface for raising and tracking tickets
+customerSupport - User Interface for raising and tracking tickets
 """
 import streamlit as st
 from database import Database
@@ -9,7 +9,7 @@ import time
 
 # Page config
 st.set_page_config(
-    page_title="EuronSupport - Raise a Ticket",
+    page_title="customerSupport - Raise a Ticket",
     page_icon="🎫",
     layout="wide"
 )
@@ -19,7 +19,7 @@ db = Database()
 processor = TicketProcessor()
 email_service = EmailService()
 
-st.title("🎫 EuronSupport - AI-Powered Ticket Resolution")
+st.title("🎫 customerSupport - AI-Powered Ticket Resolution")
 st.markdown("### Raise a Complaint or Track Your Tickets")
 
 # User email session
@@ -246,4 +246,4 @@ with tab2:
 # Footer
 st.divider()
 st.markdown("---")
-st.caption("💬 For support, please contact support@euronsupport.com | Powered by EuronSupport AI")
+st.caption("💬 For support, please contact support@customersupport.com | Powered by customerSupport AI")

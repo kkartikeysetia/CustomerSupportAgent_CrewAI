@@ -1,6 +1,6 @@
-# EuronSupport - Complete Setup Guide
+# customerSupport - Complete Setup Guide
 
-##  Prerequisites Checklist
+## Prerequisites Checklist
 
 Before starting, ensure you have:
 
@@ -9,7 +9,7 @@ Before starting, ensure you have:
 - [ ] OpenAI API key (get from https://platform.openai.com)
 - [ ] Git (optional, for version control)
 
-##  Step-by-Step Setup
+## Step-by-Step Setup
 
 ### Step 1: Navigate to Project Directory
 
@@ -37,11 +37,13 @@ pip install -r requirements.txt
 ```
 
 **Expected Output:**
+
 ```
 Successfully installed crewai-1.8.1 openai-1.83.0 streamlit-1.49.1 ...
 ```
 
 **If you encounter NumPy errors:**
+
 ```bash
 pip install "numpy<2.0.0"
 ```
@@ -49,6 +51,7 @@ pip install "numpy<2.0.0"
 ### Step 4: Configure Environment Variables
 
 1. **Copy the example file:**
+
 ```bash
 # Windows PowerShell
 Copy-Item .env.example .env
@@ -78,10 +81,12 @@ ADMIN_PASSWORD=admin123
 ```
 
 **Getting PostgreSQL Connection String:**
+
 - If using Neon: Copy connection string from Neon dashboard
 - Format: `postgresql://user:password@host:port/database?sslmode=require`
 
 **Getting OpenAI API Key:**
+
 1. Go to https://platform.openai.com
 2. Sign in or create account
 3. Navigate to API Keys section
@@ -93,6 +98,7 @@ ADMIN_PASSWORD=admin123
 The database will be automatically initialized on first run. No manual setup needed!
 
 **What happens on first run:**
+
 - Tables are created automatically
 - Default managers are inserted
 - Indexes are created for performance
@@ -100,15 +106,16 @@ The database will be automatically initialized on first run. No manual setup nee
 ### Step 6: Test the System
 
 ```bash
-python test_euronsupport.py
+python test_customersupport.py
 ```
 
 **Expected Output:**
+
 ```
 [OK] API Key loaded: sk-proj-...
 [OK] Database connected and initialized successfully
 [OK] Found 5 Indian managers in database
-[OK] Test ticket created: EURON-...
+[OK] Test ticket created: customer-...
 [OK] AI processing completed successfully!
 [SUCCESS] ALL TESTS PASSED!
 ```
@@ -116,6 +123,7 @@ python test_euronsupport.py
 ### Step 7: Start Applications
 
 **Option A: Use Launcher (Recommended)**
+
 ```bash
 python launcher.py
 ```
@@ -123,11 +131,13 @@ python launcher.py
 **Option B: Start Manually**
 
 **Terminal 1 - User Interface:**
+
 ```bash
 streamlit run user_app.py --server.port 8501
 ```
 
 **Terminal 2 - Admin Dashboard:**
+
 ```bash
 streamlit run admin_app.py --server.port 8502
 ```
@@ -138,7 +148,7 @@ streamlit run admin_app.py --server.port 8502
 2. **Admin Dashboard**: Open browser to http://localhost:8502
    - Password: `admin123` (or your configured password)
 
-##  Verification Checklist
+## Verification Checklist
 
 After setup, verify:
 
@@ -150,13 +160,14 @@ After setup, verify:
 - [ ] Manager assignment works
 - [ ] Metrics display in admin dashboard
 
-##  Troubleshooting
+## Troubleshooting
 
 ### Issue: Database Connection Error
 
 **Error:** `psycopg2.OperationalError: could not connect to server`
 
 **Solutions:**
+
 1. Check DATABASE_URL in `.env` file
 2. Verify PostgreSQL server is running
 3. Check firewall settings
@@ -167,6 +178,7 @@ After setup, verify:
 **Error:** `openai.error.AuthenticationError`
 
 **Solutions:**
+
 1. Verify OPENAI_API_KEY in `.env` file
 2. Check API key is valid and not expired
 3. Verify account has credits
@@ -177,6 +189,7 @@ After setup, verify:
 **Error:** `AttributeError: np.unicode_ was removed`
 
 **Solution:**
+
 ```bash
 pip install "numpy<2.0.0"
 ```
@@ -186,6 +199,7 @@ pip install "numpy<2.0.0"
 **Error:** `ModuleNotFoundError: No module named 'xxx'`
 
 **Solution:**
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -195,6 +209,7 @@ pip install -r requirements.txt
 **Error:** `Port 8501 is already in use`
 
 **Solutions:**
+
 1. Stop other Streamlit instances
 2. Use different ports:
    ```bash
@@ -202,11 +217,12 @@ pip install -r requirements.txt
    streamlit run admin_app.py --server.port 8504
    ```
 
-##  Post-Setup Configuration
+## Post-Setup Configuration
 
 ### Change Admin Password
 
 Edit `.env` file:
+
 ```env
 ADMIN_PASSWORD=your_secure_password_here
 ```
@@ -219,6 +235,7 @@ ADMIN_PASSWORD=your_secure_password_here
    - Use App Password in SMTP_PASSWORD
 
 2. Update `.env`:
+
 ```env
 SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=587
@@ -240,14 +257,14 @@ db = Database()
 # See ARCHITECTURE.md for schema details
 ```
 
-##  Next Steps
+## Next Steps
 
 1. **Read Documentation**: See [ARCHITECTURE.md](ARCHITECTURE.md) for complete system details
 2. **Test System**: Create test tickets and verify processing
 3. **Configure Email**: Set up SMTP for notifications
 4. **Customize**: Update managers, context, or configurations as needed
 
-##  Additional Resources
+## Additional Resources
 
 - **Architecture Documentation**: [ARCHITECTURE.md](ARCHITECTURE.md)
 - **CrewAI Docs**: https://docs.crewai.com
@@ -256,4 +273,4 @@ db = Database()
 
 ---
 
-**Setup Complete!**  Your EuronSupport system is ready to use.
+**Setup Complete!** Your customerSupport system is ready to use.

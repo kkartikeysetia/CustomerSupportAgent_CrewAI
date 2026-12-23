@@ -1,10 +1,10 @@
-# EuronSupport - Project Summary
+# customerSupport - Project Summary
 
-##  Project Overview
+## Project Overview
 
-**EuronSupport** is a production-ready, AI-powered ticket resolution system that automatically processes customer support tickets using CrewAI agents and assigns them to appropriate managers based on intelligent analysis.
+**customerSupport** is a production-ready, AI-powered ticket resolution system that automatically processes customer support tickets using CrewAI agents and assigns them to appropriate managers based on intelligent analysis.
 
-##  System Statistics
+## System Statistics
 
 - **Total Files**: 15 core files
 - **Lines of Code**: ~15,000+ lines
@@ -13,10 +13,10 @@
 - **Database Tables**: 6 tables
 - **UI Interfaces**: 2 Streamlit applications
 
-##  Final File Structure
+## Final File Structure
 
 ```
-euronsupport/
+customersupport/
 
   Core Application (5 files)
     database.py              # PostgreSQL operations (448 lines)
@@ -33,7 +33,7 @@ euronsupport/
 
   Utilities (2 files)
     launcher.py             # App launcher
-    test_euronsupport.py    # System tests
+    test_customersupport.py    # System tests
 
   Configuration (2 files)
     requirements.txt        # Dependencies
@@ -49,7 +49,7 @@ euronsupport/
      crewai.ipynb            # Original demo (optional)
 ```
 
-##  Database Schema Summary
+## Database Schema Summary
 
 ### Tables (6 total)
 
@@ -90,7 +90,7 @@ euronsupport/
 Ticket Input → Triage → Support Analysis → SRE Analysis → Backend Analysis → Tech Lead Synthesis → Manager Assignment
 ```
 
-##  Manager Team
+## Manager Team
 
 All Indian managers:
 
@@ -100,7 +100,7 @@ All Indian managers:
 4. **Anjali Singh** - QA Lead (Quality Assurance)
 5. **Vikram Reddy** - Tech Lead (Engineering)
 
-##  Workflow Summary
+## Workflow Summary
 
 ### Ticket Lifecycle
 
@@ -130,34 +130,37 @@ All Indian managers:
 open → assigned → in_progress → resolved → closed
 ```
 
-##  Features Summary
+## Features Summary
 
 ### User Features
--  Submit tickets with detailed information
--  View all user tickets
--  Real-time status tracking
--  Refresh button for resolved tickets
--  Activity log viewing
+
+- Submit tickets with detailed information
+- View all user tickets
+- Real-time status tracking
+- Refresh button for resolved tickets
+- Activity log viewing
 
 ### Admin Features
--  Password-protected dashboard
--  Comprehensive metrics
--  Interactive charts (Pie, Bar, Line)
--  Ticket filtering and search
--  Ticket management actions
--  AI processing results viewing
--  Activity audit trail
--  Refresh functionality
+
+- Password-protected dashboard
+- Comprehensive metrics
+- Interactive charts (Pie, Bar, Line)
+- Ticket filtering and search
+- Ticket management actions
+- AI processing results viewing
+- Activity audit trail
+- Refresh functionality
 
 ### System Features
--  PostgreSQL database (production-ready)
--  AI-powered processing
--  Automatic manager assignment
--  Email notifications
--  Past incidents learning
--  Real-time analytics
 
-##  Technology Stack
+- PostgreSQL database (production-ready)
+- AI-powered processing
+- Automatic manager assignment
+- Email notifications
+- Past incidents learning
+- Real-time analytics
+
+## Technology Stack
 
 - **Backend**: Python 3.8+
 - **AI Framework**: CrewAI 1.8.1
@@ -168,23 +171,26 @@ open → assigned → in_progress → resolved → closed
 - **Data Processing**: Pandas 2.2.3
 - **Database Adapter**: psycopg2-binary 2.9.9
 
-##  Dependencies
+## Dependencies
 
 **Core:**
+
 - crewai==1.8.1
 - openai~=1.83.0
 - streamlit>=1.28.0
 - psycopg2-binary>=2.9.0
 
 **Visualization:**
+
 - plotly>=5.0.0
 - pandas>=2.0.0
 - numpy<2.0.0
 
 **Utilities:**
+
 - python-dotenv~=1.1.1
 
-##  Security Features
+## Security Features
 
 - Environment variables for sensitive data
 - Password-protected admin dashboard
@@ -192,7 +198,7 @@ open → assigned → in_progress → resolved → closed
 - SSL/TLS for database connections
 - Secure SMTP for email
 
-##  Metrics & Analytics
+## Metrics & Analytics
 
 ### Available Metrics
 
@@ -211,6 +217,7 @@ open → assigned → in_progress → resolved → closed
 ## 🧪 Testing
 
 **Test Coverage:**
+
 - Database connection
 - Ticket creation
 - AI processing
@@ -219,11 +226,12 @@ open → assigned → in_progress → resolved → closed
 - User ticket retrieval
 
 **Run Tests:**
+
 ```bash
-python test_euronsupport.py
+python test_customersupport.py
 ```
 
-##  Documentation Files
+## Documentation Files
 
 1. **README.md** - Quick start guide and overview
 2. **ARCHITECTURE.md** - Complete system documentation (29KB)
@@ -235,47 +243,51 @@ python test_euronsupport.py
 3. **SETUP_GUIDE.md** - Step-by-step setup instructions
 4. **PROJECT_SUMMARY.md** - This file (quick reference)
 
-##  Quick Commands
+## Quick Commands
 
 ### Start System
+
 ```bash
 python launcher.py
 ```
 
 ### Run Tests
+
 ```bash
-python test_euronsupport.py
+python test_customersupport.py
 ```
 
 ### Start User App
+
 ```bash
 streamlit run user_app.py --server.port 8501
 ```
 
 ### Start Admin App
+
 ```bash
 streamlit run admin_app.py --server.port 8502
 ```
 
-##  Access Points
+## Access Points
 
 - **User Interface**: http://localhost:8501
 - **Admin Dashboard**: http://localhost:8502
 - **Default Admin Password**: `admin123`
 
-##  System Status
+## System Status
 
-**Status**:  **PRODUCTION READY**
+**Status**: **PRODUCTION READY**
 
-- Database:  PostgreSQL connected
-- AI Processing:  All 5 agents working
-- Manager Assignment:  Automatic assignment working
-- User Interface:  Fully functional
-- Admin Dashboard:  Fully functional with metrics
-- Email Service:  Configure SMTP for notifications
-- Testing:  All tests passing
+- Database: PostgreSQL connected
+- AI Processing: All 5 agents working
+- Manager Assignment: Automatic assignment working
+- User Interface: Fully functional
+- Admin Dashboard: Fully functional with metrics
+- Email Service: Configure SMTP for notifications
+- Testing: All tests passing
 
-##  Key Achievements
+## Key Achievements
 
 1.  Migrated from SQLite to PostgreSQL
 2.  Implemented 5 AI agents for intelligent processing
@@ -286,9 +298,10 @@ streamlit run admin_app.py --server.port 8502
 7.  Complete documentation
 8.  Clean, organized codebase
 
-##  Maintenance Notes
+## Maintenance Notes
 
 ### Regular Tasks
+
 - Monitor database size
 - Update past incidents
 - Review metrics and trends
@@ -296,11 +309,12 @@ streamlit run admin_app.py --server.port 8502
 - Database backups
 
 ### Configuration Updates
+
 - Update `.env` for new credentials
 - Modify `config.py` for org context changes
 - Update managers in `database.py`
 
-##  Quick Links
+## Quick Links
 
 - **Setup**: See [SETUP_GUIDE.md](SETUP_GUIDE.md)
 - **Architecture**: See [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -308,7 +322,7 @@ streamlit run admin_app.py --server.port 8502
 
 ---
 
-**EuronSupport** - AI-Powered Ticket Resolution System  
+**customerSupport** - AI-Powered Ticket Resolution System  
 **Version**: 1.0.0  
-**Status**: Production Ready   
+**Status**: Production Ready  
 **Last Updated**: January 2026

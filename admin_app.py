@@ -1,5 +1,5 @@
 """
-EuronSupport - Admin Dashboard with Metrics and Analytics
+customerSupport - Admin Dashboard with Metrics and Analytics
 """
 import streamlit as st
 from database import Database
@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 
 # Page config
 st.set_page_config(
-    page_title="EuronSupport Admin Dashboard",
+    page_title="customerSupport Admin Dashboard",
     page_icon="🔧",
     layout="wide"
 )
@@ -29,7 +29,7 @@ if 'authenticated' not in st.session_state:
     st.session_state.authenticated = False
 
 if not st.session_state.authenticated:
-    st.title("🔒 EuronSupport Admin Login")
+    st.title("🔒 customerSupport Admin Login")
     password = st.text_input("Enter Admin Password", type="password")
     if st.button("Login"):
         if password == ADMIN_PASSWORD:
@@ -40,7 +40,7 @@ if not st.session_state.authenticated:
     st.stop()
 
 # Main dashboard
-st.title("🔧 EuronSupport - Admin Dashboard")
+st.title("🔧 customerSupport - Admin Dashboard")
 st.markdown("### AI-Powered Ticket Management & Analytics")
 
 # Refresh button

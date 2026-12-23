@@ -9,7 +9,7 @@ load_dotenv()
 # OpenAI/CrewAI Configuration
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4.1-nano")
-BASE_URL = os.getenv("BASE_URL", "https://api.euron.one/api/v1/euri")
+BASE_URL = os.getenv("BASE_URL", "https://api.customer.one/api/v1/euri")
 
 # Email Configuration
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
@@ -25,9 +25,9 @@ DATABASE_URL = os.getenv(
 )
 
 
-# Organization Context for EuronSupport
+# Organization Context for customerSupport
 ORG_CONTEXT = {
-    "product": "EuronSupport - AI-Powered Ticket Resolution System",
+    "product": "customerSupport - AI-Powered Ticket Resolution System",
     "stack": {
         "backend": "FastAPI + PostgreSQL + Redis",
         "streaming": "HLS via CDN + DRM",

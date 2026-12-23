@@ -1,10 +1,11 @@
-# EuronSupport - AI-Powered Ticket Resolution System
+# customerSupport - AI-Powered Ticket Resolution System
 
-**EuronSupport** is an industry-grade, AI-powered customer support and ticket resolution system that automatically processes tickets, assigns them to the right managers, and provides comprehensive analytics.
+**customerSupport** is an industry-grade, AI-powered customer support and ticket resolution system that automatically processes tickets, assigns them to the right managers, and provides comprehensive analytics.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Python 3.8+
 - PostgreSQL database (Neon or any PostgreSQL instance)
 - OpenAI API key
@@ -12,11 +13,13 @@
 ### Installation
 
 1. **Install Dependencies**
+
 ```bash
 pip install -r requirements.txt
 ```
 
 2. **Configure Environment**
+
 ```bash
 # Copy .env.example to .env
 cp .env.example .env
@@ -27,6 +30,7 @@ cp .env.example .env
 ```
 
 3. **Start Applications**
+
 ```bash
 # Option 1: Use launcher (recommended)
 python launcher.py
@@ -37,6 +41,7 @@ streamlit run admin_app.py --server.port 8502
 ```
 
 4. **Access Applications**
+
 - **User Interface**: http://localhost:8501
 - **Admin Dashboard**: http://localhost:8502 (Password: `admin123`)
 
@@ -54,7 +59,7 @@ streamlit run admin_app.py --server.port 8502
 ## 📁 Project Structure
 
 ```
-euronsupport/
+customersupport/
 ├── Core Application
 │   ├── database.py          # PostgreSQL operations
 │   ├── config.py            # Configuration
@@ -70,7 +75,7 @@ euronsupport/
 │
 ├── Utilities
 │   ├── launcher.py         # App launcher
-│   └── test_euronsupport.py # System tests
+│   └── test_customersupport.py # System tests
 │
 └── Documentation
     ├── README.md           # This file
@@ -80,12 +85,13 @@ euronsupport/
 ## 🧪 Testing
 
 ```bash
-python test_euronsupport.py
+python test_customersupport.py
 ```
 
 ## 📖 Documentation
 
 For detailed documentation, see [ARCHITECTURE.md](ARCHITECTURE.md) which includes:
+
 - Complete system architecture
 - Database schema design
 - Workflow diagrams
@@ -96,6 +102,7 @@ For detailed documentation, see [ARCHITECTURE.md](ARCHITECTURE.md) which include
 ## 🎯 Key Components
 
 ### AI Agents
+
 1. **Triage Lead** - Context and risk analysis
 2. **Support Analyst** - Ticket classification
 3. **SRE Analyst** - Infrastructure analysis
@@ -103,6 +110,7 @@ For detailed documentation, see [ARCHITECTURE.md](ARCHITECTURE.md) which include
 5. **Tech Lead** - Synthesis and assignment
 
 ### Managers (Indian Team)
+
 - Rajesh Kumar - SRE Lead
 - Priya Sharma - Backend Lead
 - Amit Patel - Support Manager
@@ -119,7 +127,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for complete schema documentation.
 
 ## 🤝 Support
 
-For issues or questions, refer to ARCHITECTURE.md or contact support@euronsupport.com
+For issues or questions, refer to ARCHITECTURE.md or contact support@customersupport.com
 
 ---
 

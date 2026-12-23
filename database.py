@@ -1,5 +1,5 @@
 """
-Database models and operations for EuronSupport ticket management system
+Database models and operations for customerSupport ticket management system
 PostgreSQL (Neon) implementation
 """
 import psycopg2
@@ -135,11 +135,11 @@ class Database:
     def _insert_default_managers(self, cursor):
         """Insert default Indian managers"""
         default_managers = [
-            ("Rajesh Kumar", "rajesh.kumar@euronsupport.com", "SRE Lead", "Infrastructure", "CDN, Networking, Autoscaling"),
-            ("Priya Sharma", "priya.sharma@euronsupport.com", "Backend Lead", "Engineering", "APIs, Databases, Workers"),
-            ("Amit Patel", "amit.patel@euronsupport.com", "Support Manager", "Customer Support", "User Issues, Communication"),
-            ("Anjali Singh", "anjali.singh@euronsupport.com", "QA Lead", "Quality Assurance", "Testing, Reproductions"),
-            ("Vikram Reddy", "vikram.reddy@euronsupport.com", "Tech Lead", "Engineering", "Architecture, Planning"),
+            ("Rajesh Kumar", "rajesh.kumar@customersupport.com", "SRE Lead", "Infrastructure", "CDN, Networking, Autoscaling"),
+            ("Priya Sharma", "priya.sharma@customersupport.com", "Backend Lead", "Engineering", "APIs, Databases, Workers"),
+            ("Amit Patel", "amit.patel@customersupport.com", "Support Manager", "Customer Support", "User Issues, Communication"),
+            ("Anjali Singh", "anjali.singh@customersupport.com", "QA Lead", "Quality Assurance", "Testing, Reproductions"),
+            ("Vikram Reddy", "vikram.reddy@customersupport.com", "Tech Lead", "Engineering", "Architecture, Planning"),
         ]
         
         for name, email, role, dept, expertise in default_managers:
@@ -186,7 +186,7 @@ class Database:
     def create_ticket(self, user_id: int, title: str, description: str, 
                      category: str = None) -> Dict:
         """Create a new ticket"""
-        ticket_number = f"EURON-{datetime.now().strftime('%Y%m%d')}-{int(datetime.now().timestamp())}"
+        ticket_number = f"customer-{datetime.now().strftime('%Y%m%d')}-{int(datetime.now().timestamp())}"
         
         with self.get_connection() as conn:
             cursor = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
